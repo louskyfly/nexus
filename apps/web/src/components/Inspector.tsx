@@ -162,6 +162,10 @@ export function Inspector({
             <img src={rawUrl(file.path)} alt={file.name} />
           ) : kind === 'pdf' ? (
             <iframe src={rawUrl(file.path)} title={file.name} />
+          ) : kind === 'video' ? (
+            <video src={rawUrl(file.path)} controls playsInline preload="metadata" />
+          ) : kind === 'audio' ? (
+            <audio src={rawUrl(file.path)} controls preload="metadata" />
           ) : kind === 'text' ? (
             <pre>{text || 'Chargement…'}</pre>
           ) : (
@@ -232,6 +236,11 @@ export function Inspector({
         </div>
 
         <div className="actions">
+          {!file.isDir && (
+            <button className="btn" onClick={() => window.open(rawUrl(file.path), '_blank', 'noopener')}>
+              <Icon name="arrowUpRight" size={15} /> Ouvrir
+            </button>
+          )}
           {!file.isDir && (
             <button className="btn" onClick={download}>
               <Icon name="download" size={15} /> Télécharger

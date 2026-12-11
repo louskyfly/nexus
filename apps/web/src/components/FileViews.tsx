@@ -30,6 +30,7 @@ export function FileTile({
     <button
       className={`tile ${selected ? 'selected' : ''}`}
       onClick={() => onOpen(file)}
+      onDoubleClick={() => { if (!file.isDir) window.open(rawUrl(file.path), '_blank', 'noopener'); }}
       title={file.name}
     >
       <div className="tile-thumb">
@@ -81,6 +82,7 @@ export function FileRow({
     <div
       className={`list-row ${selected ? 'selected' : ''}`}
       onClick={() => onOpen(file)}
+      onDoubleClick={() => { if (!file.isDir) window.open(rawUrl(file.path), '_blank', 'noopener'); }}
       role="button"
       tabIndex={0}
       onKeyDown={(event) => event.key === 'Enter' && onOpen(file)}
