@@ -1,0 +1,20 @@
+{
+  "name": "nexus",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace @nexus/api run dev",
+    "dev:web": "npm --workspace @nexus/web run dev",
+    "build": "npm --workspace @nexus/web run build && npm --workspace @nexus/api run build",
+    "start": "npm --workspace @nexus/api run start",
+    "typecheck": "npm --workspace @nexus/api run typecheck && npm --workspace @nexus/web run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
