@@ -28,8 +28,14 @@ export function Login() {
     api<Health>('/api/health')
       .then(async (health) => {
         if (!alive || !health.devAutologin) return;
-        const as = params.get('as');
-        if (as !== 'papa' && as !== 'lucas') return;
+        const as = params.get('as') ?? params.get('space');
+        if (as !== 'papa' && as !== 'lucas') {
+          // sans parametre : on entre directement dans l'espace Papa
+          const fallback = await api<Session>('/api/auth/dev-login?space=papa', { method: 'POST' });
+          setSession(fallback);
+          navigate('/', { replace: true });
+          return;
+        }
         const next = await api<Session>(`/api/auth/dev-login?space=${as}`, { method: 'POST' });
         setSession(next);
         navigate('/', { replace: true });
