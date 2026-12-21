@@ -9,7 +9,7 @@ export type AuthUser = {
   sub: string;
   space: SpaceId;
   name: string;
-  mode: 'dev' | 'firebase';
+  mode: 'dev' | 'prod' | 'firebase';
 };
 
 const jwks = config.firebaseProjectId
@@ -21,7 +21,7 @@ const jwks = config.firebaseProjectId
 export async function issueSessionToken(
   space: SpaceId,
   name: string,
-  mode: 'dev' | 'firebase' = 'dev',
+  mode: 'dev' | 'prod' | 'firebase' = 'dev',
 ): Promise<string> {
   return new SignJWT({ space, name, mode })
     .setProtectedHeader({ alg: 'HS256' })
@@ -31,7 +31,7 @@ export async function issueSessionToken(
     .sign(secret);
 }
 
-export async function sessionFor(space: SpaceId, name: string, mode: 'dev' | 'firebase') {
+export async function sessionFor(space: SpaceId, name: string, mode: 'dev' | 'prod' | 'firebase') {
   return {
     token: await issueSessionToken(space, name, mode),
     mediaKey: signMedia(space),
@@ -65,7 +65,7 @@ export function verifyMedia(key: string | undefined): SpaceId | null {
 }
 
 export async function devLogin(space: unknown, password: unknown) {
-  if (config.authMode !== 'dev') {
+  if (config.authMode === 'firebase') {
     throw new HttpError(400, 'Authentification Firebase active : utilise la connexion Firebase.');
   }
   if (!isSpace(space) || typeof password !== 'string') {
@@ -77,7 +77,7 @@ export async function devLogin(space: unknown, password: unknown) {
   const ok = given.length === known.length && timingSafeEqual(given, known);
   if (!ok) throw new HttpError(401, 'Mot de passe incorrect.');
 
-  return sessionFor(space, nameFor(space), 'dev');
+  return sessionFor(space, nameFor(space), config.authMode === 'prod' ? 'prod' : 'dev');
 }
 
 export async function devAutologin(space: unknown) {
@@ -138,7 +138,7 @@ export async function authenticate(raw: string | undefined): Promise<AuthUser | 
       sub: String(payload.sub ?? ''),
       space: payload.space,
       name: typeof payload.name === 'string' ? payload.name : nameFor(payload.space),
-      mode: payload.mode === 'firebase' ? 'firebase' : 'dev',
+      mode: payload.mode === 'firebase' ? 'firebase' : payload.mode === 'prod' ? 'prod' : 'dev',
     };
   } catch {
     return null;

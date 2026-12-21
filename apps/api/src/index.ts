@@ -178,7 +178,7 @@ app.get('/api/spaces', async () => ({
 app.post('/api/auth/login', async (request) => {
   const body = (request.body ?? {}) as { space?: unknown; password?: unknown };
   const session = await devLogin(body.space, body.password);
-  addAudit({ space: session.space, action: 'login', detail: 'dev' });
+  addAudit({ space: session.space, action: 'login', detail: session.mode });
   return session;
 });
 

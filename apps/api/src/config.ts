@@ -55,7 +55,10 @@ export const config = {
         : path.join(storageRoot, 'lucas'),
     },
   } as Record<SpaceId, { name: string; root: string }>,
-  authMode: (env.AUTH_MODE === 'firebase' ? 'firebase' : 'dev') as 'dev' | 'firebase',
+  authMode: (env.AUTH_MODE === 'firebase' ? 'firebase' : env.AUTH_MODE === 'prod' ? 'prod' : 'dev') as
+    | 'dev'
+    | 'prod'
+    | 'firebase',
   sessionSecret: env.SESSION_SECRET || 'dev-secret-change-me',
   passwords: {
     papa: env.DEV_PAPA_PASSWORD || 'papa',
@@ -68,7 +71,7 @@ export const config = {
   },
   corsOrigin: env.CORS_ORIGIN || 'http://localhost:5173',
   autoIndex: env.AUTO_INDEX === '1',
-  devAutologin: env.DEV_AUTOLOGIN === '1' && env.AUTH_MODE !== 'firebase',
+  devAutologin: env.DEV_AUTOLOGIN === '1' && env.AUTH_MODE !== 'firebase' && env.AUTH_MODE !== 'prod',
   mediaTtlHours: Number(env.MEDIA_TTL_HOURS ?? 24),
   storageLabel: env.STORAGE_LABEL || 'Stockage local',
   storageIsNas: env.STORAGE_IS_NAS === '1',
