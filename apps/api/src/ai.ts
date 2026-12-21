@@ -129,7 +129,44 @@ async function callGemini(model: string, key: string, prompt: string): Promise<s
   );
 }
 
-export async function ask(space: SpaceId, question: string): Promise<AiAnswer> {  const hits = searchDocs(space, question, 8);
+// Mots vides ignores dans une question en langage naturel.
+const STOP_WORDS = new Set([
+  'le','la','les','un','une','des','de','du','et','ou','a','au','aux','en','dans','sur','pour','par',
+  'avec','sans','que','qui','quoi','quand','comment','pourquoi','est','sont','suis','es','etes','ai',
+  'as','avons','avez','ont','je','tu','il','elle','on','nous','vous','ils','elles','mon','ma','mes',
+  'ton','ta','tes','son','sa','ses','notre','nos','votre','vos','leur','leurs','ce','cet','cette',
+  'ces','cela','ca','ceci','ne','pas','plus','moins','tres','bien','tout','tous','toute','toutes',
+  'se','sous','entre','vers','chez','fait','faire','peux','peut','veux','veut','voudrais','savoir',
+  'si','non','oui','trouve','trouver','cherche','chercher','montre','donne','liste','moi','toi','lui',
+  'eux','y','the','of','and','to','in','is','it','for','on','with','what','where','how','do','does',
+  'my','me','this','that',
+]);
+const GENERIC_WORDS = new Set(['fichier','fichiers','document','documents','dossier','dossiers','fichier.']);
+
+function smartHits(space: SpaceId, question: string, limit = 8) {
+  const raw = normalizeSearchTerm(question).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const withoutStop = raw.filter((term) => term.length >= 2 && !STOP_WORDS.has(term));
+  const specific = withoutStop.filter((term) => !GENERIC_WORDS.has(term));
+  const primary = specific.length ? specific : withoutStop.length ? withoutStop : raw;
+  let hits = searchDocs(space, primary.slice(0, 8).join(' '), limit);
+  if (hits.length === 0 && primary !== raw) {
+    hits = searchDocs(space, raw.slice(0, 8).join(' '), limit);
+  }
+  if (hits.length === 0) {
+    // Repli en OU : chaque mot est cherche seul, puis fusion sans doublons.
+    const merged = new Map<string, ReturnType<typeof searchDocs>[number]>();
+    for (const term of primary.slice(0, 10)) {
+      for (const hit of searchDocs(space, term, limit)) {
+        if (!merged.has(hit.path)) merged.set(hit.path, hit);
+      }
+    }
+    hits = [...merged.values()].slice(0, limit);
+  }
+  return hits;
+}
+
+export async function ask(space: SpaceId, question: string): Promise<AiAnswer> {
+  const hits = smartHits(space, question, 8);
   const sources: AiSource[] = hits.map((hit) => ({
     path: hit.path,
     name: hit.name,

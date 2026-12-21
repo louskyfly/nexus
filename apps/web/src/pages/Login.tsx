@@ -11,8 +11,7 @@ export function Login() {
   const { session, login, setSession, logout } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const preset = params.get('space') === 'lucas' ? 'lucas' : 'papa';
-  const [space, setSpace] = useState<SpaceId>(preset);
+  const [space] = useState<SpaceId>('papa');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -95,25 +94,13 @@ export function Login() {
           </div>
         ) : (
           <div className="space-pick" role="radiogroup" aria-label="Espace">
-            {(['papa', 'lucas'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={space === id}
-                className={`space-option ${space === id ? 'active' : ''}`}
-                onClick={() => {
-                  setSpace(id);
-                  setError('');
-                }}
-              >
-                <div className="space-option-top">
-                  <span className={`space-dot ${id}`} />
-                  <strong>{id === 'papa' ? 'Papa' : 'Lucas'}</strong>
-                </div>
-                <span>Espace personnel</span>
-              </button>
-            ))}
+            <div className="space-option active" style={{ cursor: 'default' }}>
+              <div className="space-option-top">
+                <span className="space-dot papa" />
+                <strong>Mon espace</strong>
+              </div>
+              <span>Tous mes fichiers</span>
+            </div>
           </div>
         )}
 
@@ -160,7 +147,7 @@ export function Login() {
           {error && <div className="login-error">{error}</div>}
 
           <button className="btn primary" type="submit" disabled={busy || !canSubmit}>
-            {busy ? 'Connexion…' : firebaseEnabled ? 'Se connecter' : `Entrer dans l'espace ${space === 'papa' ? 'Papa' : 'Lucas'}`}
+            {busy ? 'Connexion…' : firebaseEnabled ? 'Se connecter' : 'Entrer'}
             {!busy && <Icon name="chevronRight" size={15} />}
           </button>
         </form>

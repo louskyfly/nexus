@@ -24,10 +24,14 @@ const repoRoot = fileURLToPath(new URL('../../..', import.meta.url));
 const resolveFromRepo = (value: string) => (path.isAbsolute(value) ? value : path.resolve(repoRoot, value));
 
 export type SpaceId = 'papa' | 'lucas';
-export const spaceIds: SpaceId[] = ['papa', 'lucas'];
+// Espace unique par defaut : seul l'espace principal (id 'papa') est expose.
+// SINGLE_SPACE=0 reactive les deux espaces Papa / Lucas.
+const singleSpace = env.SINGLE_SPACE !== '0';
+export const spaceIds: SpaceId[] = singleSpace ? ['papa'] : ['papa', 'lucas'];
 
 const dataDir = resolveFromRepo(env.DATA_DIR ?? './data');
 const storageRoot = resolveFromRepo(env.STORAGE_ROOT ?? './storage');
+const mainName = (env.SPACE_NAME || 'Nexus').trim() || 'Nexus';
 
 export const config = {
   port: Number(env.PORT ?? 8787),
@@ -37,10 +41,12 @@ export const config = {
   uploadsDir: path.join(dataDir, 'uploads'),
   spaces: {
     papa: {
-      name: 'Papa',
+      name: mainName,
       root: env.PAPA_ROOT
         ? resolveFromRepo(env.PAPA_ROOT)
-        : path.join(storageRoot, 'papa'),
+        : singleSpace
+          ? storageRoot
+          : path.join(storageRoot, 'papa'),
     },
     lucas: {
       name: 'Lucas',
@@ -80,6 +86,6 @@ for (const id of spaceIds) {
   }
 }
 
-export const isSpace = (value: unknown): value is SpaceId => value === 'papa' || value === 'lucas';
+export const isSpace = (value: unknown): value is SpaceId => typeof value === 'string' && spaceIds.includes(value as SpaceId);
 export const rootFor = (space: SpaceId) => config.spaces[space].root;
 export const nameFor = (space: SpaceId) => config.spaces[space].name;

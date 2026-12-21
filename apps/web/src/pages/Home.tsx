@@ -135,7 +135,7 @@ export function Home() {
         <button className="glass space-card papa" onClick={() => navigate('/files')}>
           <div className="space-top">
             <div>
-              <div className="space-name">Papa</div>
+              <div className="space-name">{spaceName}</div>
               <div className="space-tag">
                 {session?.space === 'papa'
                   ? `${data?.counts.indexed ?? 0} fichiers indexés`
@@ -153,28 +153,6 @@ export function Home() {
                 <>Changer d'espace</>
               )}
             </span>
-            <Icon name="chevronRight" size={14} style={{ marginLeft: 'auto' }} />
-          </div>
-        </button>
-
-        <button
-          className="glass space-card lucas"
-          onClick={() => (session?.space === 'lucas' ? navigate('/files') : switchSpace('lucas'))}
-        >
-          <div className="space-top">
-            <div>
-              <div className="space-name">Lucas</div>
-              <div className="space-tag">
-                {session?.space === 'lucas'
-                  ? `${data?.counts.indexed ?? 0} fichiers indexés`
-                  : 'Espace privé'}
-              </div>
-            </div>
-            <div className="space-monogram">L</div>
-          </div>
-          <div className="space-bottom">
-            {session?.space === 'lucas' ? <Icon name="folder" size={14} /> : <Icon name="lock" size={14} />}
-            <span>{session?.space === 'lucas' ? <>Ouvrir <strong>l'espace</strong></> : <>Changer d'espace</>}</span>
             <Icon name="chevronRight" size={14} style={{ marginLeft: 'auto' }} />
           </div>
         </button>

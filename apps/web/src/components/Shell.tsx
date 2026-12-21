@@ -33,7 +33,7 @@ const TITLES: Record<string, string> = {
 };
 
 export function Shell() {
-  const { session, logout } = useAuth();
+  const { session } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [status, setStatus] = useState<StatusData | null>(null);
@@ -71,16 +71,7 @@ export function Shell() {
     navigate(`/search?q=${encodeURIComponent(query.trim())}`);
   };
 
-  const switchSpace = (space: 'papa' | 'lucas') => {
-    if (space === session?.space) {
-      navigate('/');
-      return;
-    }
-    logout();
-    navigate(`/login?space=${space}`);
-  };
-
-  const spaceLabel = session?.space === 'papa' ? 'Papa' : 'Lucas';
+  const spaceLabel = session?.name || 'Nexus';
 
   return (
     <div className="app">
@@ -107,19 +98,15 @@ export function Shell() {
           </nav>
 
           <div className="side-section">
-            <div className="side-label">Espaces</div>
-            {(['papa', 'lucas'] as const).map((space) => (
-              <button
-                key={space}
-                className={`nav-item ${session?.space === space ? 'active' : ''}`}
-                onClick={() => switchSpace(space)}
-                title={space === 'papa' ? 'Espace Papa' : 'Espace Lucas'}
-              >
-                <span className={`space-dot ${space}`} />
-                <span>{space === 'papa' ? 'Papa' : 'Lucas'}</span>
-                {session?.space === space && <span className="badge-count">actif</span>}
-              </button>
-            ))}
+            <div className="side-label">Espace</div>
+            <button
+              className="nav-item active"
+              onClick={() => navigate('/')}
+              title="Mon espace"
+            >
+              <span className="space-dot papa" />
+              <span>Mon espace</span>
+            </button>
           </div>
         </div>
 

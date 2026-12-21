@@ -110,9 +110,8 @@ export function Settings() {
   };
 
   const switchSpace = () => {
-    const next = session?.space === 'papa' ? 'lucas' : 'papa';
     logout();
-    navigate(`/login?space=${next}`);
+    navigate('/login');
   };
 
   return (
@@ -135,7 +134,7 @@ export function Settings() {
             <dt>Nom</dt>
             <dd>{session?.name ?? '—'}</dd>
             <dt>Espace</dt>
-            <dd>{session?.space === 'papa' ? 'Papa' : 'Lucas'}</dd>
+            <dd>Principal</dd>
             <dt>Mode</dt>
             <dd>{session?.mode ?? 'dev'}</dd>
             <dt>Session</dt>
@@ -143,7 +142,7 @@ export function Settings() {
           </dl>
           <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
             <button className="btn small" onClick={switchSpace}>
-              <Icon name="user" size={14} /> Changer d'espace
+              <Icon name="user" size={14} /> Changer de compte
             </button>
             <button className="btn small ghost" onClick={logout}>
               <Icon name="logout" size={14} /> Se déconnecter
